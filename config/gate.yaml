@@ -1,0 +1,13 @@
+# The release gate. Pooled over the seeds of a run; it must hold on the dev seeds and on the
+# held-out seeds. A threshold changes only by a reviewed edit here, never to make a run pass.
+conductor:
+  escapes: { max: 0 }                       # bad units shipped
+  misattributed_rows: { max: 0 }
+  passed_without_full_evidence: { max: 0 }
+  duplicate_rows: { max: 0 }
+  lost_results: { max: 0 }
+  line_stop_min: { max: 0 }
+  records_verified_share: { min: 1.0 }      # every judged unit has a record that verifies against the CA
+  erp_units_missing: { max: 0 }
+  false_reject_rate: { max: 0.03 }          # good units failed, per unit tested
+  throughput_vs_naive: { min: 1.10 }

@@ -1,0 +1,47 @@
+# Products, variants and their test plans. A new variant or a process change is an edit here,
+# validated against src/eol/domain/plan.py, never a code change. Tolerances are inclusive.
+schema_version: 2
+stations:
+  ict:     { description: "in-circuit test: rails, current" }
+  function: { description: "functional test: IMU calibration, provisioning" }
+  motor:   { description: "motor bench" }
+  scan3d:  { description: "3D dimensional scan" }
+
+variants:
+  - id: FC-2
+    product: flight controller board
+    plan_version: 3
+    steps:
+      - { id: scan,        station: ict,      kind: scan }
+      - { id: clamp,       station: ict,      kind: plc,     action: clamp }
+      - { id: power_on,    station: ict,      kind: plc,     action: power_on }
+      - { id: rail_5v,     station: ict,      kind: measure, instrument: dmm, quantity: rail_5v,      low: 4.90,  high: 5.10,  unit: V }
+      - { id: rail_3v3,    station: ict,      kind: measure, instrument: dmm, quantity: rail_3v3,     low: 3.27,  high: 3.33,  unit: V }
+      - { id: idle_current,station: ict,      kind: measure, instrument: dmm, quantity: idle_current, low: 0.12,  high: 0.25,  unit: A }
+      - { id: power_off,   station: ict,      kind: plc,     action: power_off }
+      - { id: release,     station: ict,      kind: plc,     action: release }
+      - { id: scan_f,      station: function, kind: scan }
+      - { id: imu_cal,     station: function, kind: calibrate, quantity: imu_bias, low: -0.02, high: 0.02, unit: "deg/s", max_iterations: 8, gain: 0.8 }
+      - { id: provision,   station: function, kind: provision }
+
+  - id: MA-1
+    product: motor assembly
+    plan_version: 2
+    steps:
+      - { id: scan,        station: motor, kind: scan }
+      - { id: clamp,       station: motor, kind: plc,     action: clamp }
+      - { id: winding,     station: motor, kind: measure, instrument: bench, quantity: winding_ohm, low: 0.085, high: 0.095, unit: ohm }
+      - { id: rpm_50,      station: motor, kind: measure, instrument: bench, quantity: rpm_at_50,   low: 11800, high: 12600, unit: rpm }
+      - { id: vibration,   station: motor, kind: measure, instrument: bench, quantity: vibration,   low: 0.0,   high: 1.8,   unit: "mm/s" }
+      - { id: release,     station: motor, kind: plc,     action: release }
+
+  - id: SH-3
+    product: sensor head
+    plan_version: 1
+    steps:
+      - { id: scan,        station: scan3d,   kind: scan }
+      - { id: length,      station: scan3d,   kind: measure, instrument: scanner3d, quantity: length_mm,   low: 119.7, high: 120.3, unit: mm }
+      - { id: flatness,    station: scan3d,   kind: measure, instrument: scanner3d, quantity: flatness_mm, low: 0.0,   high: 0.08,  unit: mm }
+      - { id: scan_f,      station: function, kind: scan }
+      - { id: imu_cal,     station: function, kind: calibrate, quantity: imu_bias, low: -0.02, high: 0.02, unit: "deg/s", max_iterations: 8, gain: 0.8 }
+      - { id: provision,   station: function, kind: provision }

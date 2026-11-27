@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EOL Test Conductor: shift results</title><style>
+:root{--paper:#f6f5f1;--card:#fff;--ink:#14171c;--ink2:#545a64;--ink3:#8a8f98;--rule:#e2dfd7;--grid:#eeebe4;
+--naive:#c8442f;--cond:#1668a8;--abl:#b7861f;--ok:#2f7a4f;--bad:#b3261e;--r:10px;--gap:16px;
+--mono:"IBM Plex Mono","JetBrains Mono",ui-monospace,monospace;--sans:"IBM Plex Sans","Inter",ui-sans-serif,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--paper:#121417;--card:#191b1f;--ink:#ecebe7;--ink2:#a8adb5;--ink3:#7c818a;--rule:#2b2e34;
+--grid:#23262b;--naive:#e0705a;--cond:#5ea3d6;--abl:#b8862a;--ok:#5fbf86;--bad:#ef6f66}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 var(--sans)}
+main{max-width:1140px;margin:0 auto;padding:36px 28px 56px}
+.kicker{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+h1{font:600 30px/1.15 var(--sans);margin:6px 0 0;letter-spacing:-.01em}.sub{color:var(--ink2);max-width:78ch;margin:10px 0 24px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:var(--gap)}
+.tile{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:14px 16px}
+.tile b{display:block;font:600 28px/1.1 var(--mono);font-variant-numeric:tabular-nums}.tile span{color:var(--ink2);font-size:12px}
+.tile small{display:block;color:var(--ink3);font:11px var(--mono);margin-top:4px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:18px 20px;margin-bottom:var(--gap)}
+.card h2{font:600 15px var(--sans);margin:0 0 2px}.card p{color:var(--ink2);font-size:13px;margin:0 0 12px}
+.legend{display:flex;gap:18px;font-size:12px;color:var(--ink2);margin:0 0 10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.rows{display:grid;grid-template-columns:240px 1fr;row-gap:10px;column-gap:16px;align-items:center}
+.rows .name{font-size:13px;color:var(--ink)}.rows svg{width:100%;height:auto;display:block;overflow:visible}
+.lbl{fill:var(--ink2);font:11px var(--mono)}.v{fill:var(--ink);font:600 11px var(--mono)}
+.bar{rx:3}.bar:hover{opacity:.85}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 6px;border-bottom:1px solid var(--rule);text-align:right}th:first-child,td:first-child{text-align:left}
+th{color:var(--ink3);font-weight:500;font-family:var(--mono);font-size:11px}
+.seeds td:nth-child(2),.seeds th:nth-child(2){text-align:left}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--paper);font:12px var(--mono);padding:6px 8px;border-radius:6px;
+opacity:0;transform:translateY(4px);transition:opacity .12s cubic-bezier(.2,0,0,1),transform .12s cubic-bezier(.2,0,0,1)}
+.tip.on{opacity:1;transform:none}
+footer{color:var(--ink3);font-size:12px;margin-top:8px}
+@media (max-width:860px){.tiles{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}.rows{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.tip{transition:none}}
+</style></head><body><main>
+<div class="kicker">eol-test-conductor · simulated production shifts</div>
+<h1>The same units, the same faults, three ways to run the end-of-line test</h1>
+<p class="sub">Each shift: 300 units of three variants through ICT, functional/IMU calibration and
+provisioning, motor bench and 3D scan stations, with instrument timeouts and stale replies, lost acknowledgements, PLC link drops, early infeed scans,
+duplicate deliveries, orchestrator crashes and service outages. Truth is known to the simulator only; every number below is scored against it.
+Showing held-out seeds [11, 12, 13, 14, 15] (run once, locked).</p>
+<section class="tiles"><div class="tile"><b>0</b><span>bad units shipped by the conductor</span><small>naive: 47 of 1,277 shipped</small></div><div class="tile"><b>0</b><span>results stored for the wrong unit</span><small>naive: 627</small></div><div class="tile"><b>0</b><span>minutes the line waited for the service</span><small>naive: 71.92 min</small></div><div class="tile"><b>1.17x</b><span>units shipped per line hour vs naive</span><small>134.5 vs 115.3 per h</small></div></section>
+<section class="card"><h2>Outcomes, pooled over the seeds</h2><p>Each row has its own scale. Lower is better except throughput.</p>
+<div class="legend"><span><i style="background:var(--naive)"></i>Naive first version</span><span><i style="background:var(--cond)"></i>Conductor</span><span><i style="background:var(--abl)"></i>Conductor, no guard band</span></div><div class="rows"><div class="name">Bad units shipped</div><svg viewBox="0 0 650 54" role="img" aria-label="escapes"><rect class="bar" x="0" y="0" width="560.0" height="14" fill="var(--naive)" data-tip="Naive first version: 47"/><text class="v" x="566.0" y="11">47</text><text class="v" x="6.0" y="29">0</text><rect class="bar" x="0" y="36" width="166.8" height="14" fill="var(--abl)" data-tip="Conductor, no guard band: 14"/><text class="v" x="172.8" y="47">14</text></svg><div class="name">Good units failed</div><svg viewBox="0 0 650 54" role="img" aria-label="false_rejects"><rect class="bar" x="0" y="0" width="560.0" height="14" fill="var(--naive)" data-tip="Naive first version: 119"/><text class="v" x="566.0" y="11">119</text><rect class="bar" x="0" y="18" width="75.3" height="14" fill="var(--cond)" data-tip="Conductor: 16"/><text class="v" x="81.3" y="29">16</text><rect class="bar" x="0" y="36" width="28.2" height="14" fill="var(--abl)" data-tip="Conductor, no guard band: 6"/><text class="v" x="34.2" y="47">6</text></svg><div class="name">Results stored for the wrong unit</div><svg viewBox="0 0 650 54" role="img" aria-label="misattributed_rows"><rect class="bar" x="0" y="0" width="560.0" height="14" fill="var(--naive)" data-tip="Naive first version: 627"/><text class="v" x="566.0" y="11">627</text><text class="v" x="6.0" y="29">0</text><text class="v" x="6.0" y="47">0</text></svg><div class="name">Passed without a full set of results</div><svg viewBox="0 0 650 54" role="img" aria-label="passed_without_full_evidence"><rect class="bar" x="0" y="0" width="560.0" height="14" fill="var(--naive)" data-tip="Naive first version: 231"/><text class="v" x="566.0" y="11">231</text><text class="v" x="6.0" y="29">0</text><text class="v" x="6.0" y="47">0</text></svg><div class="name">Results lost</div><svg viewBox="0 0 650 54" role="img" aria-label="lost_results"><rect class="bar" x="0" y="0" width="560.0" height="14" fill="var(--naive)" data-tip="Naive first version: 35"/><text class="v" x="566.0" y="11">35</text><text class="v" x="6.0" y="29">0</text><text class="v" x="6.0" y="47">0</text></svg><div class="name">Duplicate result rows</div><svg viewBox="0 0 650 54" role="img" aria-label="duplicate_rows"><rect class="bar" x="0" y="0" width="560.0" height="14" fill="var(--naive)" data-tip="Naive first version: 592"/><text class="v" x="566.0" y="11">592</text><text class="v" x="6.0" y="29">0</text><text class="v" x="6.0" y="47">0</text></svg><div class="name">Line stopped waiting for the service (min)</div><svg viewBox="0 0 650 54" role="img" aria-label="line_stop_min"><rect class="bar" x="0" y="0" width="560.0" height="14" fill="var(--naive)" data-tip="Naive first version: 71.92"/><text class="v" x="566.0" y="11">71.92</text><text class="v" x="6.0" y="29">0</text><text class="v" x="6.0" y="47">0</text></svg><div class="name">Units shipped per line hour</div><svg viewBox="0 0 650 54" role="img" aria-label="throughput_per_h"><rect class="bar" x="0" y="0" width="468.2" height="14" fill="var(--naive)" data-tip="Naive first version: 115.3"/><text class="v" x="474.2" y="11">115.3</text><rect class="bar" x="0" y="18" width="546.2" height="14" fill="var(--cond)" data-tip="Conductor: 134.5"/><text class="v" x="552.2" y="29">134.5</text><rect class="bar" x="0" y="36" width="560.0" height="14" fill="var(--abl)" data-tip="Conductor, no guard band: 137.9"/><text class="v" x="566.0" y="47">137.9</text></svg></div></section>
+<div class="split">
+<section class="card"><h2>Release gate</h2><p>config/gate.yaml · dev pass · held-out pass</p>
+<table><tr><th>check</th><th>rule</th><th>value</th><th></th></tr><tr><td>escapes</td><td>max 0</td><td>0</td><td class="ok">pass</td></tr><tr><td>misattributed_rows</td><td>max 0</td><td>0</td><td class="ok">pass</td></tr><tr><td>passed_without_full_evidence</td><td>max 0</td><td>0</td><td class="ok">pass</td></tr><tr><td>duplicate_rows</td><td>max 0</td><td>0</td><td class="ok">pass</td></tr><tr><td>lost_results</td><td>max 0</td><td>0</td><td class="ok">pass</td></tr><tr><td>line_stop_min</td><td>max 0</td><td>0</td><td class="ok">pass</td></tr><tr><td>records_verified_share</td><td>min 1.0</td><td>1.0</td><td class="ok">pass</td></tr><tr><td>erp_units_missing</td><td>max 0</td><td>0</td><td class="ok">pass</td></tr><tr><td>false_reject_rate</td><td>max 0.03</td><td>0.0107</td><td class="ok">pass</td></tr><tr><td>throughput_vs_naive</td><td>min 1.1</td><td>1.167</td><td class="ok">pass</td></tr></table></section>
+<section class="card"><h2>Per seed (dev)</h2><p>Same luck per seed: the designs differ only in how they run the test.</p><table class="seeds"><tr><th>seed</th><th>design</th><th>shipped</th><th>bad shipped</th><th>good failed</th><th>wrong unit</th><th>line stop min</th><th>units/h</th></tr><tr><td>1</td><td>Naive first version</td><td>255</td><td>12</td><td>29</td><td>131</td><td>27.6</td><td>102.84</td></tr><tr><td>1</td><td>Conductor</td><td>276</td><td>0</td><td>4</td><td>0</td><td>0.0</td><td>134.69</td></tr><tr><td>1</td><td>Conductor, no guard band</td><td>279</td><td>7</td><td>1</td><td>0</td><td>0.0</td><td>137.66</td></tr><tr><td>2</td><td>Naive first version</td><td>260</td><td>14</td><td>23</td><td>131</td><td>24.55</td><td>105.05</td></tr><tr><td>2</td><td>Conductor</td><td>275</td><td>0</td><td>4</td><td>0</td><td>0.0</td><td>130.66</td></tr><tr><td>2</td><td>Conductor, no guard band</td><td>278</td><td>3</td><td>2</td><td>0</td><td>0.0</td><td>133.49</td></tr><tr><td>3</td><td>Naive first version</td><td>249</td><td>12</td><td>31</td><td>134</td><td>20.67</td><td>105.27</td></tr><tr><td>3</td><td>Conductor</td><td>273</td><td>0</td><td>3</td><td>0</td><td>0.0</td><td>131.42</td></tr><tr><td>3</td><td>Conductor, no guard band</td><td>277</td><td>4</td><td>1</td><td>0</td><td>0.0</td><td>133.95</td></tr></table></section>
+</div>
+<footer>Generated by <code>eol report</code> from reports/*.json. Simulated line; see the README for what is and is not simulated.</footer>
+</main><div class="tip" id="tip"></div>
+<script>
+const tip=document.getElementById('tip');
+document.querySelectorAll('[data-tip]').forEach(el=>{
+ el.addEventListener('mousemove',e=>{tip.textContent=el.dataset.tip;tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY-28)+'px';tip.classList.add('on')});
+ el.addEventListener('mouseleave',()=>tip.classList.remove('on'));
+});
+</script></body></html>

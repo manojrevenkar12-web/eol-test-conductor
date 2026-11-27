@@ -1,0 +1,14 @@
+# How the line decides and recovers. Changing a number here changes behaviour; code reads it.
+measurement:
+  # 1-sigma uncertainty per quantity, as a fraction of the tolerance width (from the gauge study)
+  uncertainty_frac: 0.03
+  guard_k: 2.0          # pass only inside [low + k*sigma, high - k*sigma]
+  retest_samples: 3     # a reading in the guard band is re-measured n times and averaged
+retry:
+  attempts: 3           # per device call, including the first
+  backoff_s: 0.5        # doubled each attempt
+  timeout_s: 5.0
+calibration:
+  nominal_gain: 1.0     # bias falls by about this much per unit of trim
+agent:
+  restart_s: 90         # time an orchestrator restart costs the line

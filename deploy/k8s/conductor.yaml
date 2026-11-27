@@ -1,0 +1,59 @@
+# On-prem deployment of the line service. Two replicas behind a ClusterIP: every write is a
+# single-document atomic operation, so replicas need no coordination. Station agents run on the
+# station PCs (systemd), not here; they reach this service over mTLS.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eol-conductor
+  labels: { app: eol-conductor }
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }   # agents buffer during the swap anyway
+  selector:
+    matchLabels: { app: eol-conductor }
+  template:
+    metadata:
+      labels: { app: eol-conductor }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001 }
+      containers:
+        - name: conductor
+          image: registry.local/eol-conductor:1.0.0
+          args: ["--mongo", "$(MONGO_URL)"]
+          env:
+            - name: MONGO_URL
+              valueFrom: { secretKeyRef: { name: eol-mongo, key: url } }
+          ports: [{ containerPort: 8443, name: https }]
+          volumeMounts: [{ name: certs, mountPath: /certs, readOnly: true }]
+          readinessProbe:
+            tcpSocket: { port: 8443 }
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket: { port: 8443 }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          securityContext: { readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: { drop: ["ALL"] } }
+      volumes:
+        - name: certs
+          secret: { secretName: eol-conductor-tls }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: eol-conductor
+spec:
+  selector: { app: eol-conductor }
+  ports: [{ port: 8443, targetPort: https, name: https }]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: eol-conductor
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app: eol-conductor }

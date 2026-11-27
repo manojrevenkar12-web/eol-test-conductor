@@ -1,0 +1,30 @@
+# The simulated production shift. Truth (true values, trim response, which units are bad) and the
+# fault schedule are drawn from the seed; every design sees the same units and the same faults,
+# keyed by (unit, step, attempt), and the same service outages in time.
+units: 300
+mix: { FC-2: 0.5, MA-1: 0.3, SH-3: 0.2 }
+seeds:
+  dev: [1, 2, 3]
+  heldout: [11, 12, 13, 14, 15]     # run once, locked in reports/heldout.lock, never tuned to
+truth:
+  process_sd_frac: 0.18      # in-control spread, as a fraction of the tolerance width
+  defect_rate: 0.02          # per measured quantity: the value sits outside the limits
+  imu_bias_sd: 0.25          # deg/s before trimming
+  imu_gain_sd: 0.10          # trim response, around 1.0
+  imu_weak_share: 0.02       # units whose trim barely moves the bias (cannot be calibrated)
+faults:
+  instrument_timeout: 0.03
+  instrument_stale: 0.03     # the reply is the previous reading still in the output buffer
+  calibrator_lost_ack: 0.06  # the write is applied but the acknowledgement is lost
+  calibrator_stale: 0.03
+  plc_drop: 0.01
+  prescan: 0.10              # the next unit is scanned at the infeed while this one is in test
+  duplicate_delivery: 0.03   # the network delivers a request twice
+  erp_response_lost: 0.05    # the ERP processed the webhook but the response never arrived
+  crashes: 3                 # orchestrator process crashes per shift, mid-step
+  partitions: 4              # service outages per shift
+  partition_minutes: [3, 10]
+durations_s: { scan: 1.0, plc: 1.5, measure: 3.0, cal_read: 2.0, cal_write: 1.0, provision: 4.0, timeout: 5.0 }
+naive:
+  post_attempts: 3           # then the result is dropped
+  wait_poll_s: 5.0           # how often a blocked naive station retries the service
